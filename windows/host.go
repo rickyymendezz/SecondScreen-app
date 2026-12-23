@@ -24,11 +24,13 @@ type host struct {
 	dial       func() (net.Conn, error) // reaches Apple's USB service
 	openScreen func(screenOptions) (screen, error)
 	fingers    *fingers
+	pen        *pen
 	status     func(string)
 	log        func(string)
 
-	choice  sync.Mutex // guards the next four
+	choice  sync.Mutex // guards the next five
 	content content
+	takePen bool // otherwise the iPad's pen is a finger
 	smooth  bool
 	session *session
 	last    *mirror      // also after its session
@@ -136,11 +138,22 @@ func (h *host) choose(what content, smooth bool) {
 	}
 }
 
+func (h *host) setPen(take bool) {
+	h.choice.Lock()
+	defer h.choice.Unlock()
+	h.takePen = take
+	h.pen.take(take)
+	if h.session != nil {
+		h.session.sayPen(take)
+	}
+}
+
 func (h *host) begin(s *session) {
 	h.choice.Lock()
 	defer h.choice.Unlock()
 	h.session = s
 	s.show(h.content, h.smooth)
+	s.sayPen(h.takePen)
 }
 
 func (h *host) end(s *session) {

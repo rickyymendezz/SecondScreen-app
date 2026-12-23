@@ -17,7 +17,7 @@ You need Go 1.24 or later and, for the Windows program, the MinGW-w64 C++ compil
 1. `usbmux.go` asks Apple's USB service on this PC (Apple Devices or iTunes, at 127.0.0.1:27015) which iPads are on the cable and opens a connection to the app on the first one.
 2. `session.go` waits for the app's hello and starts sending the screen that was chosen.
 3. `screen_windows.cpp` takes and compresses the pictures, and `mirror.go` sends them. Both happen at the same time: while one picture is compressed, the next one is taken. Smoothest makes the pictures three quarters as wide and high, and asks the encoder for speed.
-4. `fingers.go` with `input_windows.cpp` passes touches on to Windows.
+4. `fingers.go` with `input_windows.cpp` passes touches on to Windows, and `pen.go` does the same for a pen, with its pressure and tilt.
 5. `window_windows.cpp` is the window and the icon next to the clock, and `app.go` connects it with the rest.
 
 The extra screen is found by its adapter's name, because Windows renumbers displays. `extra.go` puts it on the desktop only while the iPad shows it, so that no window gets lost there.

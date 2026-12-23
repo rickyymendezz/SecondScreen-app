@@ -73,10 +73,18 @@ func (s *session) show(what content, smooth bool) {
 	s.send(newMessage(msgShow, byte(1)))
 	options := screenOptions{extended: what == showExtra, smooth: smooth, deviceWidth: s.width, deviceHeight: s.height}
 	open := func() (screen, error) { return s.host.openScreen(options) }
-	s.mirror = newMirror(open, s.send, s.host.status, s.host.fingers.use, func() int { return int(s.host.rate.Load()) })
+	use := func(info screenInfo) {
+		s.host.fingers.use(info)
+		s.host.pen.use(info)
+	}
+	s.mirror = newMirror(open, s.send, s.host.status, use, func() int { return int(s.host.rate.Load()) })
 	s.mirror.after, s.host.last = s.host.last, s.mirror
 	go s.mirror.run()
 }
+
+// sayPen tells the iPad whether it may send its pen as a pen. An app that doesn't know this
+// message skips it.
+func (s *session) sayPen(take bool) { s.send(newMessage(msgPenReady, take)) }
 
 func (s *session) stopMirror() {
 	if s.mirror != nil {
@@ -84,6 +92,7 @@ func (s *session) stopMirror() {
 		s.mirror = nil
 	}
 	s.host.fingers.lift()
+	s.host.pen.lift()
 }
 
 func (s *session) receive(m message) error {
@@ -99,6 +108,8 @@ func (s *session) receive(m message) error {
 		}
 	case msgTouches:
 		s.host.fingers.receive(&f)
+	case msgPen:
+		s.host.pen.receive(&f)
 	}
 	return f.err
 }

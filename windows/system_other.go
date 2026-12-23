@@ -19,6 +19,7 @@ func openScreen(screenOptions) (screen, error) {
 }
 
 func sendFingers([]finger) bool { return false }
+func sendPen(penSample) bool    { return false }
 func sendMouse(finger) bool     { return false }
 
 func keepBuffers(bool)      {}

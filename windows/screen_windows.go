@@ -101,6 +101,13 @@ func sendFingers(all []finger) bool {
 	return C.send_fingers(&list[0], C.int(len(list))) != 0
 }
 
+func sendPen(one penSample) bool {
+	return C.send_pen(&C.PenSample{
+		x: C.int(one.x), y: C.int(one.y), pressure: C.int(one.pressure),
+		tilt_x: C.int(one.tiltX), tilt_y: C.int(one.tiltY), state: C.FingerState(one.state),
+	}) != 0
+}
+
 func sendMouse(one finger) bool {
 	f := toWindows(one)
 	return C.send_mouse(f.x, f.y, f.state) != 0

@@ -30,14 +30,20 @@ func TestMatchesTheDeviceApp(t *testing.T) {
 }
 
 func TestBrokenInputIsRefused(t *testing.T) {
-	for _, in := range []string{"000800000000", "530d00000000", "530800000005aa", "5308ffffffff"} {
+	for _, in := range []string{"000800000000", "530800000005aa", "5308ffffffff"} {
 		b, _ := hex.DecodeString(in)
 		if _, err := readMessage(bytes.NewReader(b)); err == nil {
 			t.Errorf("%s was accepted", in)
 		}
 	}
-	s := &session{host: &host{log: func(string) {}, fingers: newFingers(func([]finger) bool { return true })}, send: func([]byte) {}}
-	for _, m := range []message{{msgTouches, nil}, {msgTouches, make([]byte, 16)}, {msgTouches, append(make([]byte, 16), 1, 0)}} {
+	if m, err := readMessage(bytes.NewReader([]byte{marker, 200, 0, 0, 0, 1, 7})); err != nil || len(m.payload) != 1 {
+		t.Errorf("a message from a newer app: %v, %v", m, err)
+	}
+	s := &session{host: &host{log: func(string) {}, fingers: newFingers(func([]finger) bool { return true }), pen: newPen(func(penSample) bool { return true })}, send: func([]byte) {}}
+	if err := s.receive(message{200, []byte{7}}); err != nil {
+		t.Error("an unknown message ended the connection:", err)
+	}
+	for _, m := range []message{{msgTouches, nil}, {msgTouches, make([]byte, 16)}, {msgTouches, append(make([]byte, 16), 1, 0)}, {msgPen, nil}, {msgPen, []byte{3, 1, 0}}, {msgPen, []byte{3, 0}}} {
 		if s.receive(m) == nil {
 			t.Errorf("message %v was accepted", m)
 		}
@@ -64,7 +70,7 @@ func (r *rig) status() string {
 func newRig(t *testing.T) *rig {
 	r := &rig{fakeService: newFakeService(t)}
 	r.host = &host{
-		dial: r.dial, log: func(string) {}, fingers: newFingers(func([]finger) bool { return true }),
+		dial: r.dial, log: func(string) {}, fingers: newFingers(func([]finger) bool { return true }), pen: newPen(func(penSample) bool { return true }),
 		openScreen: func(screenOptions) (screen, error) { return nil, errors.New("open a screen in a test") },
 		status: func(s string) {
 			r.mu.Lock()
@@ -130,7 +136,7 @@ func TestServiceComesAndGoes(t *testing.T) {
 	var mu sync.Mutex
 	s := newFakeService(t)
 	last := make(chan string, 100)
-	h := &host{log: func(string) {}, fingers: newFingers(func([]finger) bool { return true }), status: func(s string) { last <- s }, dial: func() (net.Conn, error) {
+	h := &host{log: func(string) {}, fingers: newFingers(func([]finger) bool { return true }), pen: newPen(func(penSample) bool { return true }), status: func(s string) { last <- s }, dial: func() (net.Conn, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		if missing {

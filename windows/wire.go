@@ -10,7 +10,7 @@ import (
 
 // The messages that the SecondScreen app on the iPad sends and understands.
 // Each one is a marker byte, a type byte, a 32-bit big-endian length and the
-// payload.
+// payload. A message of a type that this program doesn't know is skipped.
 
 const (
 	protocolVersion = 6
@@ -29,7 +29,8 @@ const (
 	msgNeedKeyframe = 5
 	msgTouches      = 6
 	msgShow         = 8
-	msgLast         = 12 // the app also has messages that this program doesn't use
+	msgPen          = 13
+	msgPenReady     = 14
 )
 
 type message struct {
@@ -43,7 +44,7 @@ func readMessage(r io.Reader) (message, error) {
 		return message{}, err
 	}
 	length := binary.BigEndian.Uint32(header[2:])
-	if header[0] != marker || header[1] == 0 || header[1] > msgLast || length > messageLimit {
+	if header[0] != marker || length > messageLimit {
 		return message{}, fmt.Errorf("unreadable message from the iPad (type %d, %d bytes)", header[1], length)
 	}
 	payload := make([]byte, length)

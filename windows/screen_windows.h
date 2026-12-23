@@ -66,8 +66,16 @@ typedef struct {
 	FingerState state;
 } Finger;
 
-// Windows wants all fingers that are down each time. Both return 0 if Windows refuses.
+typedef struct {
+	int x, y;           // in pixels, on the whole desktop
+	int pressure;       // 0 to 1024
+	int tilt_x, tilt_y; // in degrees, to the right and towards the person
+	FingerState state;
+} PenSample;
+
+// Windows wants all fingers that are down each time. All return 0 if Windows refuses.
 int send_fingers(const Finger *fingers, int count);
+int send_pen(const PenSample *sample);
 int send_mouse(int x, int y, FingerState state);
 
 #ifdef __cplusplus
