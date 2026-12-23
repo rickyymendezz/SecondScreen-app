@@ -1,6 +1,6 @@
 # SecondScreen
 
-Use an iPad as a touch screen for a computer, over a USB cable. No account, and nothing on screen leaves the cable.
+Use an iPad as a touch screen for a computer, over a USB-C cable. No account, and nothing on screen leaves the cable.
 
 This repository holds the desktop programs. They need the SecondScreen app on the iPad, which is separate and not on the App Store yet.
 

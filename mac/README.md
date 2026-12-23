@@ -1,6 +1,6 @@
 # SecondScreen for Mac
 
-Uses an iPad or iPhone as a second screen for a Mac over a USB cable, with touch. No account, no subscription. It makes no network connections.
+Uses an iPad or iPhone as a second screen for a Mac over a USB-C cable, with touch. No account, no subscription. It makes no network connections.
 
 This is the source of the Mac app, version 1.1.0. It needs the SecondScreen app on the iPad or iPhone, which is not part of this repository.
 
