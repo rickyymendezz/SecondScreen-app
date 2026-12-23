@@ -17,6 +17,9 @@ final class TouchInjector: @unchecked Sendable {
     private var scrolling: ScrollPhase?
     /// Parts of a pixel that are still to be scrolled.
     private var rest = CGSize.zero
+    private var pen = PenTracker()
+    /// Programs were told that a pen is at the screen.
+    private var isPenNear = false
 
     /// `onArmed` runs on a private queue when a finger was held long enough.
     init(onArmed: @escaping (_ x: Float, _ y: Float) -> Void) {
@@ -47,9 +50,24 @@ final class TouchInjector: @unchecked Sendable {
     /// What the fingers did. `time` is by the device's clock, the size is the picture's on the device.
     func receive(_ fingers: [FingerTouch], time: Double, width: Float, height: Float) {
         queue.async { [self] in
-            guard enabled else { return }
+            // A palm on the screen must not disturb the pen.
+            guard enabled, !pen.isDown else { return }
+            movePen(near: false)
             translator.receive(fingers, at: time, width: width, height: height, now: now).forEach(perform)
             updateTicker()
+        }
+    }
+
+    func receive(_ samples: [PenSample], knows: PenAbilities) {
+        queue.async { [self] in
+            guard enabled else { return }
+            let actions = pen.receive(samples, knows: knows)
+            guard !actions.isEmpty else { return }
+            if !isPenNear {
+                releaseFingers()
+                movePen(near: true)
+            }
+            actions.forEach(perform)
         }
     }
 
@@ -125,6 +143,12 @@ final class TouchInjector: @unchecked Sendable {
 
     /// Forgets the fingers and lets go of everything.
     private func release() {
+        pen.cancel().forEach(perform)
+        movePen(near: false)
+        releaseFingers()
+    }
+
+    private func releaseFingers() {
         _ = translator.cancel()
         updateTicker()
         letGo()
@@ -177,6 +201,54 @@ final class TouchInjector: @unchecked Sendable {
     private func post(_ type: CGEventType, at point: CGPoint, button: CGMouseButton = .left, clicks: Int64) {
         guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: button) else { return }
         event.setIntegerValueField(.mouseEventClickState, value: clicks)
+        event.post(tap: .cghidEventTap)
+    }
+
+    // MARK: Pen
+
+    /// Ties the pen's events to the announcement that it is near.
+    private static let penDevice: Int64 = 1
+
+    /// Programs find out from this that the events that follow come from a pen.
+    private func movePen(near: Bool) {
+        guard near != isPenNear, let event = CGEvent(source: source) else { return }
+        isPenNear = near
+        event.type = .tabletProximity
+        event.setIntegerValueField(.tabletProximityEventEnterProximity, value: near ? 1 : 0)
+        event.setIntegerValueField(.tabletProximityEventPointerType, value: 1) // a pen, not its eraser
+        event.setIntegerValueField(.tabletProximityEventPointerID, value: Self.penDevice)
+        event.setIntegerValueField(.tabletProximityEventDeviceID, value: Self.penDevice)
+        event.setIntegerValueField(.tabletProximityEventSystemTabletID, value: Self.penDevice)
+        event.setIntegerValueField(.tabletProximityEventCapabilityMask, value: Self.penCapabilities)
+        event.post(tap: .cghidEventTap)
+    }
+
+    /// From IOLLEvent.h: device, position, buttons, tilt and pressure.
+    private static let penCapabilities: Int64 = 0x0001 | 0x0002 | 0x0004 | 0x0040 | 0x0080 | 0x0100 | 0x0400
+
+    private func perform(_ action: PenTracker.Action) {
+        switch action {
+        case let .down(contact):
+            // A real pen is over the place before it touches it.
+            post(.mouseMoved, contact, isTouching: false)
+            post(.leftMouseDown, contact, isTouching: true)
+        case let .drag(contact): post(.leftMouseDragged, contact, isTouching: true)
+        case let .up(contact): post(.leftMouseUp, contact, isTouching: false)
+        }
+    }
+
+    private func post(_ type: CGEventType, _ contact: PenTracker.Contact, isTouching: Bool) {
+        let place = globalPosition(x: contact.x, y: contact.y, in: CGDisplayBounds(target))
+        guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: place, mouseButton: .left) else { return }
+        let pressure = isTouching ? contact.pressure : 0
+        event.setIntegerValueField(.mouseEventSubtype, value: Int64(CGEventMouseSubtype.tabletPoint.rawValue))
+        event.setIntegerValueField(.mouseEventClickState, value: type == .mouseMoved ? 0 : Int64(contact.clicks))
+        event.setDoubleValueField(.mouseEventPressure, value: pressure)
+        event.setDoubleValueField(.tabletEventPointPressure, value: pressure)
+        event.setDoubleValueField(.tabletEventTiltX, value: contact.tiltX)
+        event.setDoubleValueField(.tabletEventTiltY, value: contact.tiltY)
+        event.setIntegerValueField(.tabletEventPointButtons, value: isTouching ? 1 : 0)
+        event.setIntegerValueField(.tabletEventDeviceID, value: Self.penDevice)
         event.post(tap: .cghidEventTap)
     }
 }

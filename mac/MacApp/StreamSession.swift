@@ -72,6 +72,7 @@ final class StreamSession: @unchecked Sendable {
         let old = settings
         settings = new
         touches.isEnabled = new.touch
+        if old.touch != new.touch, device != nil { connection.send(.penReady(new.touch)) }
         if old.touchStyle != new.touchStyle { touches.setStyle(new.touchStyle) }
         if !new.touch { pointer.show() }
         if old.frameRate != new.frameRate || old.quality != new.quality || old.display != new.display { restartCapture() }
@@ -94,6 +95,7 @@ final class StreamSession: @unchecked Sendable {
                 self.device = (Int(width), Int(height))
                 // The device waits to be told what to show.
                 self.connection.send(.showScreen)
+                self.connection.send(.penReady(self.settings.touch))
                 self.restartCapture()
             }
         case let .ack(sequence):
@@ -110,7 +112,10 @@ final class StreamSession: @unchecked Sendable {
         case let .touches(fingers, time, width, height):
             touches.receive(fingers, time: time, width: width, height: height)
             Task { @MainActor in if self.settings.touch, !self.isEnded { self.pointer.touched() } }
-        case .videoConfig, .videoFrame, .armed, .showScreen:
+        case let .pen(samples, knows):
+            touches.receive(samples, knows: knows)
+            Task { @MainActor in if self.settings.touch, !self.isEnded { self.pointer.touched() } }
+        case .videoConfig, .videoFrame, .armed, .showScreen, .penReady:
             break
         }
     }

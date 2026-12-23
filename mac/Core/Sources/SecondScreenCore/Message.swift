@@ -32,6 +32,11 @@ public enum Message: Equatable, Sendable {
     case armed(x: Float, y: Float)
     /// Computer to device, right after its hello: show the pictures that follow.
     case showScreen
+    /// Device to computer, and only after `penReady(true)`: older Windows programs end the connection on
+    /// a message that they don't know. All samples since the last message, oldest first, 1 to 255 of them.
+    case pen([PenSample], knows: PenAbilities)
+    /// Computer to device: whether it takes the pen as a pen. If not, the pen is a finger. The latest one counts.
+    case penReady(Bool)
 
     public static let protocolVersion: UInt16 = 6
     /// The port that the device app listens on, reachable only through the cable.
@@ -86,6 +91,18 @@ public enum Message: Equatable, Sendable {
         case .showScreen:
             type = 8
             body.write(UInt8(1))
+        case let .pen(samples, knows):
+            type = 13
+            body.write(knows.rawValue)
+            body.write(UInt8(samples.count))
+            for sample in samples {
+                body.write(sample.time.bitPattern)
+                body.write(sample.phase.rawValue)
+                [sample.x, sample.y, sample.pressure, sample.altitude, sample.azimuth].forEach { body.write($0) }
+            }
+        case let .penReady(isReady):
+            type = 14
+            body.write(UInt8(isReady ? 1 : 0))
         }
         var packet = ByteWriter()
         packet.write(Self.marker)
@@ -135,6 +152,18 @@ public enum Message: Equatable, Sendable {
             return .armed(x: try body.readFloat(), y: try body.readFloat())
         case 8:
             return try body.read(UInt8.self) == 1 ? .showScreen : nil
+        case 13:
+            let knows = PenAbilities(rawValue: try body.read())
+            let count = try body.read(UInt8.self)
+            guard count > 0 else { throw WireError.malformed }
+            return .pen(try (0..<count).map { _ in
+                let time = Double(bitPattern: try body.read(UInt64.self))
+                guard time.isFinite, let phase = FingerTouch.Phase(rawValue: try body.read()) else { throw WireError.malformed }
+                return PenSample(time: time, phase: phase, x: try body.readFloat(), y: try body.readFloat(),
+                                 pressure: try body.readFloat(), altitude: try body.readFloat(), azimuth: try body.readFloat())
+            }, knows: knows)
+        case 14:
+            return .penReady(try body.read(UInt8.self) == 1)
         default:
             return nil
         }
