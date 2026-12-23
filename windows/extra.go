@@ -19,7 +19,7 @@ type extraScreen struct {
 
 	mu         sync.Mutex
 	isOver     bool
-	isOurs     bool // this program put it on the desktop
+	isOurs     bool // this program has used it, so it may take it off the desktop
 	unusedFrom time.Time
 }
 
@@ -33,9 +33,11 @@ func (e *extraScreen) use(options screenOptions) {
 	}
 	if !options.extended {
 		e.remove()
-	} else if e.state() == extraNotExtended {
-		e.isOurs = e.show(options.deviceWidth, options.deviceHeight) || e.isOurs
+		return
 	}
+	// It may be on already, because Windows remembers it or the person chose it there.
+	isOn := e.state() == extraReady || e.state() == extraNotExtended && e.show(options.deviceWidth, options.deviceHeight)
+	e.isOurs = isOn || e.isOurs
 }
 
 // check is called regularly.

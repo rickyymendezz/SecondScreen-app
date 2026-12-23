@@ -11,7 +11,7 @@ SetCompressor /SOLID lzma
 !include FileFunc.nsh
 
 !define NAME "SecondScreen"
-!define VERSION "1.1.0"
+!define VERSION "1.1.1"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
 !define DRIVER "SOFTWARE\MikeTheTech\VirtualDisplayDriver"
 
