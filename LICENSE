@@ -1,0 +1,21 @@
+SecondScreen
+Copyright (c) 2026 rickyymendezz. All rights reserved.
+
+This code is public so that people can read it and see what the programs do.
+It is not open source.
+
+You may:
+- read this code, and view and fork it on GitHub as GitHub's terms allow
+- install and use the SecondScreen programs that rickyymendezz publishes
+
+You may not, without written permission:
+- copy, change, publish or sell this code or parts of it anywhere else
+- publish or sell programs made from it
+
+THE CODE AND THE PROGRAMS COME "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED. TO THE EXTENT THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR
+ANY DAMAGE THAT COMES FROM THEM OR FROM USING THEM.
+
+The files MttVDD.dll, MttVDD.inf and mttvdd.cat in windows/installer/display
+belong to the Virtual Display Driver, a separate project with its own MIT
+license. See LICENSE.txt in that folder.

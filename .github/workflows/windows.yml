@@ -1,0 +1,45 @@
+name: Windows
+on:
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq g++-mingw-w64-x86-64 nsis
+      - run: go vet ./... && go test ./...
+        working-directory: windows
+      - run: |
+          go build -trimpath -ldflags="-s -w -H windowsgui" -o SecondScreen.exe .
+          makensis -V2 installer/SecondScreen.nsi
+        working-directory: windows
+        env:
+          CGO_ENABLED: 1
+          GOOS: windows
+          GOARCH: amd64
+          CC: x86_64-w64-mingw32-gcc
+          CXX: x86_64-w64-mingw32-g++
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: windows/installer/*-Setup.exe
+  try-installer:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
+          path: setup
+      - shell: pwsh
+        run: windows/installer/try-installer.ps1 -Setup (Get-Item setup/*-Setup.exe).FullName

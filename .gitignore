@@ -1,0 +1,7 @@
+*.exe
+*.zip
+*.log
+.DS_Store
+DerivedData/
+xcuserdata/
+.build/
