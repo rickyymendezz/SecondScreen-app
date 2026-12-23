@@ -79,9 +79,7 @@ private struct MenuContent: View {
 
         Divider()
         Button("Settings…") { SettingsWindow.shared.show() }
-            .keyboardShortcut(",")
         Button(model.isOn ? "Disconnect" : "Connect") { model.isOn.toggle() }
         Button("Quit SecondScreen") { NSApplication.shared.terminate(nil) }
-            .keyboardShortcut("q")
     }
 }
