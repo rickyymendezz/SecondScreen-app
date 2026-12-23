@@ -1,0 +1,35 @@
+# SecondScreen support
+
+Questions or problems? Write to [secondscreenapp.help@gmail.com](mailto:secondscreenapp.help@gmail.com). Say which iPad and computer you have, and what you see on both screens. Please leave out passwords and private pictures.
+
+## What you need
+
+- An iPad with SecondScreen Display from the App Store
+- A Mac with macOS 14 or later, or a PC with Windows 11 or Windows 10 (version 1809 or later)
+- The free SecondScreen program on that computer. Downloads will appear on the [releases page](https://github.com/rickyymendezz/SecondScreen-app/releases).
+- The cable that came with your iPad, or another one that carries data
+
+A PC also needs Apple Devices from the Microsoft Store, and graphics hardware that can compress HEVC video.
+
+## Set it up
+
+1. Install SecondScreen on your computer and open it. On a PC, install Apple Devices first and open it once.
+2. On a Mac, allow Screen Recording for the picture and Accessibility for touch. Then quit SecondScreen and open it again.
+3. Connect the iPad with the cable, unlock it, and tap Trust if it asks.
+4. Open SecondScreen on the iPad. The picture appears by itself.
+
+## If something doesn't work
+
+**The iPad keeps showing the setup steps.** Check that SecondScreen is open on the computer. Then unplug the cable and plug it in again with the iPad unlocked. If that doesn't help, try another cable, because some only charge. On a PC, keep Apple Devices open while you plug it in.
+
+**There's a picture on a Mac, but touch does nothing.** Allow SecondScreen in System Settings > Privacy & Security > Accessibility, and check that Touch isn't set to Off in the SecondScreen window.
+
+**There's no picture on a Mac.** Allow SecondScreen in System Settings > Privacy & Security > Screen Recording. Then quit it and open it again.
+
+**Touch does nothing in one Windows program.** Windows ignores touches from SecondScreen in programs that run as administrator.
+
+**There's no sound on the iPad.** SecondScreen sends only the picture. Sound stays on the computer.
+
+## Privacy
+
+SecondScreen collects no data. See the [privacy policy](PRIVACY.md).
