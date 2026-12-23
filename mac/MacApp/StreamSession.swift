@@ -36,6 +36,7 @@ final class StreamSession: @unchecked Sendable {
     private var device: (width: Int, height: Int)?
     private var capture: ScreenCapture?
     private(set) var captureSize: (width: Int, height: Int)?
+    private var captured: DisplayState?
     private var captureWork: Task<Void, Never>?
     private var isEnded = false
 
@@ -116,6 +117,27 @@ final class StreamSession: @unchecked Sendable {
 
     // MARK: Capture
 
+    /// What the capture was set up for.
+    private struct DisplayState: Equatable {
+        let id: CGDirectDisplayID
+        let width: Int, height: Int
+        let refreshRate: Double
+
+        init?(_ id: CGDirectDisplayID) {
+            guard let mode = CGDisplayCopyDisplayMode(id) else { return nil }
+            self.id = id
+            (width, height, refreshRate) = (mode.pixelWidth, mode.pixelHeight, mode.refreshRate)
+        }
+    }
+
+    /// macOS also reports it when only the Dock or the menu bar moved. A new start would make the picture skip then.
+    @MainActor
+    func displaysChanged() {
+        let target = targetDisplay(mode: settings.display, main: CGMainDisplayID(), extended: captured?.id)
+        if let captured, let target, DisplayState(target) == captured { return }
+        restartCapture()
+    }
+
     /// Stops any running capture, then starts a new one if the session is live.
     /// Calls are run one after another.
     @MainActor
@@ -126,6 +148,7 @@ final class StreamSession: @unchecked Sendable {
             await capture?.stop()
             capture = nil
             captureSize = nil
+            captured = nil
             guard !isEnded, let device else { return }
             do {
                 try await startCapture(device: device)
@@ -151,9 +174,9 @@ final class StreamSession: @unchecked Sendable {
         guard let display = targetDisplay(mode: settings.display, main: CGMainDisplayID(), extended: extendedID) else {
             throw CaptureError.noExtendedDisplay
         }
-        guard let mode = CGDisplayCopyDisplayMode(display) else { throw CaptureError.noDisplay }
+        guard let state = DisplayState(display) else { throw CaptureError.noDisplay }
         let isSharp = settings.quality == .sharp
-        let size = videoSize(displayWidth: mode.pixelWidth, displayHeight: mode.pixelHeight,
+        let size = videoSize(displayWidth: state.width, displayHeight: state.height,
                              deviceWidth: device.width, deviceHeight: device.height,
                              scale: isSharp ? 1 : 0.75)
         let frameRate = settings.frameRate
@@ -188,6 +211,7 @@ final class StreamSession: @unchecked Sendable {
                                 frameRate: frameRate, showsCursor: !pointer.isHidden, queue: video)
         self.capture = capture
         captureSize = size
+        captured = state
     }
 
     @MainActor
