@@ -18,6 +18,11 @@ final class VideoEncoder: @unchecked Sendable {
     private let frameDuration: CMTime
     private let lock = NSLock()
     private var needsKeyframe = false
+    /// A pause counts as no more than this. The encoder saves up data for the time between two pictures,
+    /// and would send it all at once when a still picture starts to move. Long enough for films with 24 pictures a second.
+    private static let longestPause = CMTime(value: 1, timescale: 20)
+    private var lastFrameAt: CMTime?
+    private var videoTime = CMTime.zero
 
     init(width: Int, height: Int, frameRate: Int, bitsPerSecond: Int) throws {
         var created: VTCompressionSession?
@@ -62,10 +67,14 @@ final class VideoEncoder: @unchecked Sendable {
         lock.lock()
         let force = needsKeyframe
         needsKeyframe = false
+        let now = CMClockGetTime(CMClockGetHostTimeClock())
+        if let lastFrameAt { videoTime = videoTime + min(now - lastFrameAt, Self.longestPause) }
+        lastFrameAt = now
+        let time = videoTime
         lock.unlock()
         let properties = force ? [kVTEncodeFrameOptionKey_ForceKeyFrame: true] as CFDictionary : nil
         let status = VTCompressionSessionEncodeFrame(
-            session, imageBuffer: frame, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()),
+            session, imageBuffer: frame, presentationTimeStamp: time,
             duration: frameDuration, frameProperties: properties, infoFlagsOut: nil
         ) { status, _, sample in
             completion(status == noErr ? sample.flatMap(Self.output) : nil)

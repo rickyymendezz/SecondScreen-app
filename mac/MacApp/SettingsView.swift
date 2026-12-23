@@ -136,13 +136,12 @@ private struct StatusHeader: View {
 private struct ActionButton: View {
     let title: String
     let run: () -> Void
-    @FocusState private var isFocused: Bool
 
     var body: some View {
         Button(title, action: run)
-            .buttonStyle(CardStyle(isChosen: false, isFocused: isFocused, height: 26, fontSize: 12))
+            .buttonStyle(CardStyle(isChosen: false, height: 26, fontSize: 12))
             .fixedSize()
-            .keyboardFocusable($isFocused, equals: true, press: run)
+            .focusable(false)
     }
 }
 
@@ -160,7 +159,6 @@ private struct ChoiceGroup<Value: Hashable, Drawing: View>: View {
     @Binding var selection: Value
     var height: CGFloat = 34
     @ViewBuilder let drawing: (Value) -> Drawing
-    @FocusState private var focus: Value?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -177,9 +175,8 @@ private struct ChoiceGroup<Value: Hashable, Drawing: View>: View {
                             Text(choice.label)
                         }
                     }
-                    .buttonStyle(CardStyle(isChosen: isChosen, isFocused: focus == choice.value, height: height))
-                    .keyboardFocusable($focus, equals: choice.value) { selection = choice.value }
-                    .onMoveCommand { move($0, from: choice.value) }
+                    .buttonStyle(CardStyle(isChosen: isChosen, height: height))
+                    .focusable(false)
                     .accessibilityLabel(choice.label)
                     .accessibilityAddTraits(isChosen ? .isSelected : [])
                 }
@@ -187,14 +184,6 @@ private struct ChoiceGroup<Value: Hashable, Drawing: View>: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
         }
-    }
-
-    /// The arrow keys only move between the choices. Space chooses.
-    private func move(_ direction: MoveCommandDirection, from value: Value) {
-        guard let index = choices.firstIndex(where: { $0.value == value }) else { return }
-        let step = direction == .left || direction == .up ? -1 : 1
-        let next = index + step
-        if choices.indices.contains(next) { focus = choices[next].value }
     }
 }
 
@@ -204,22 +193,8 @@ extension ChoiceGroup where Drawing == EmptyView {
     }
 }
 
-private extension View {
-    /// Reachable with Tab even if "Keyboard navigation" is off in System Settings, unlike a plain button.
-    func keyboardFocusable<Value: Hashable>(_ focus: FocusState<Value>.Binding, equals value: Value, press: @escaping () -> Void) -> some View {
-        focusable(interactions: .edit)
-            .focused(focus, equals: value)
-            .focusEffectDisabled()
-            .onKeyPress(keys: [.space, .return], phases: .down) { _ in
-                press()
-                return .handled
-            }
-    }
-}
-
 private struct CardStyle: ButtonStyle {
     let isChosen: Bool
-    let isFocused: Bool
     let height: CGFloat
     var fontSize: CGFloat = 13
     @State private var isUnderPointer = false
@@ -233,7 +208,6 @@ private struct CardStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(shape.fill(isChosen ? Palette.chosen : isUnderPointer ? Palette.cardUnderPointer : Palette.card))
-            .overlay { if isFocused { shape.inset(by: -3).stroke(Palette.text, lineWidth: 2) } }
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(shape)
             .onHover { isUnderPointer = $0 }
