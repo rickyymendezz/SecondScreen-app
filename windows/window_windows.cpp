@@ -126,11 +126,6 @@ void drawButton(const NMCUSTOMDRAW &draw, int setting, int choice) {
 		addRounded(path, {1.5f * unit, 1.5f * unit, w - 3 * unit, h - 3 * unit}, 8 * unit);
 		const Gdiplus::SolidBrush brush(toColor(back));
 		graphics.FillPath(&brush, &path);
-		// The ring shows where the keyboard is, once the person uses it.
-		if (GetFocus() == button && !(SendMessageW(button, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
-			const Gdiplus::Pen pen(toColor(colorText), 2 * unit);
-			graphics.DrawPath(&pen, &path);
-		}
 		if (setting == SETTING_CONTENT) drawPicture(graphics, choice, {(w - 48 * unit) / 2, 18 * unit, 0, 0}, unit, text);
 	}
 	SetBkMode(memory, TRANSPARENT);
@@ -220,7 +215,6 @@ void showStatus(const Status &now) {
 	SetWindowTextW(headline, now.headline.c_str());
 	SetWindowTextW(detail, now.detail.c_str());
 	SetWindowTextW(action, offered == ACTION_APPLE_DEVICES ? L"Open Store" : L"Get the driver");
-	if (offered == ACTION_NONE && GetFocus() == action) SetFocus(buttons[SETTING_CONTENT][chosen[SETTING_CONTENT]]);
 	ShowWindow(action, offered == ACTION_NONE ? SW_HIDE : SW_SHOW);
 	// The rate changes every second. Drawing everything again would also count as a change of the screen.
 	if (isSameLayout) {
@@ -339,7 +333,7 @@ LRESULT CALLBACK handle(HWND from, UINT message, WPARAM w, LPARAM l) {
 	case WM_PAINT: paint(); return 0;
 	case WM_ERASEBKGND: return 1;
 	case WM_COMMAND:
-		if (HIWORD(w) <= 1) command(LOWORD(w));  // a click, a menu or a key
+		if (HIWORD(w) <= 1) command(LOWORD(w));  // a click or a menu
 		return 0;
 	case WM_NOTIFY: {
 		const NMHDR &about = *reinterpret_cast<const NMHDR *>(l);
@@ -389,7 +383,7 @@ void create() {
 	about.lpszClassName = className;
 	RegisterClassExW(&about);
 	constexpr DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
-	window = CreateWindowExW(WS_EX_CONTROLPARENT, className, title, style, CW_USEDEFAULT, CW_USEDEFAULT, 0, 0, nullptr, nullptr, program, nullptr);
+	window = CreateWindowExW(0, className, title, style, CW_USEDEFAULT, CW_USEDEFAULT, 0, 0, nullptr, nullptr, program, nullptr);
 	RECT area = {0, 0, scaled(windowWidth), scaled(windowHeight)};
 	AdjustWindowRectExForDpi(&area, style, FALSE, 0, GetDpiForWindow(window));
 	SetWindowPos(window, nullptr, 0, 0, area.right - area.left, area.bottom - area.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -401,12 +395,12 @@ void create() {
 	};
 	headline = control(L"STATIC", L"Starting", WS_VISIBLE | SS_ENDELLIPSIS | SS_NOPREFIX, idHeadline);
 	detail = control(L"STATIC", L"", WS_VISIBLE | SS_NOPREFIX, idDetail);
-	action = control(L"BUTTON", L"", WS_TABSTOP | BS_PUSHBUTTON, idAction);
+	action = control(L"BUTTON", L"", BS_PUSHBUTTON, idAction);
 	for (int s = 0; s < SETTING_COUNT; s++) {
 		for (int c = 0; c < choicesPerSetting; c++) {
 			if (!choices[s][c].name) continue;
 			buttons[s][c] = control(L"BUTTON", choices[s][c].name,
-			                        WS_VISIBLE | BS_AUTORADIOBUTTON | BS_PUSHLIKE | (c == 0 ? WS_GROUP | WS_TABSTOP : 0),
+			                        WS_VISIBLE | BS_AUTORADIOBUTTON | BS_PUSHLIKE | (c == 0 ? WS_GROUP : 0),
 			                        idChoices + s * choicesPerSetting + c);
 		}
 	}
@@ -432,7 +426,8 @@ void window_run(const int choicesNow[SETTING_COUNT], int hidden) {
 	if (!hidden) show();
 	MSG message;
 	while (GetMessageW(&message, nullptr, 0, 0) > 0) {
-		if (IsDialogMessageW(window, &message)) continue;
+		// Ignore every key, so that typing meant for another program can't change a setting.
+		if (message.message >= WM_KEYFIRST && message.message <= WM_KEYLAST) continue;
 		TranslateMessage(&message);
 		DispatchMessageW(&message);
 	}

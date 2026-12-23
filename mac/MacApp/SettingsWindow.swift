@@ -29,7 +29,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = ClosableWindow(contentRect: NSRect(origin: .zero, size: Self.size),
+        let window = MouseOnlyWindow(contentRect: NSRect(origin: .zero, size: Self.size),
                                     styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.title = "SecondScreen"
         window.isReleasedWhenClosed = false
@@ -47,14 +47,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 }
 
-/// An app without a Dock icon has no menu bar of its own that could offer Command-W.
-private final class ClosableWindow: NSWindow {
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "w" {
-            performClose(nil)
-            return true
-        }
-        return super.performKeyEquivalent(with: event)
+/// Ignores every key, so that typing meant for another app can't change a setting.
+private final class MouseOnlyWindow: NSWindow {
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown || event.type == .keyUp { return }
+        super.sendEvent(event)
     }
+
+    /// Shortcuts don't come through `sendEvent`. Saying they were handled also keeps them from the app's hidden menu.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool { true }
 }

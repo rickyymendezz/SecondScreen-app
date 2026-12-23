@@ -2,7 +2,7 @@
 
 Uses an iPad or iPhone as a second screen for a Mac over a USB cable, with touch. No account, no subscription. It makes no network connections.
 
-This is the source of the Mac app, version 1.0.5. It needs the SecondScreen app on the iPad or iPhone, which is not part of this repository.
+This is the source of the Mac app, version 1.0.6. It needs the SecondScreen app on the iPad or iPhone, which is not part of this repository.
 
 ## Build
 
@@ -31,7 +31,7 @@ Open SecondScreen on both devices and connect the cable. They find each other. T
 
 The **SecondScreen** window on the Mac shows what is being sent and has all the choices below. It opens when you start the app. Closing it leaves the app running. To get it back, open the app again, or click the two rectangles in the menu bar and choose **Settings…**. The menu has the same choices, and Quit.
 
-In the window, Tab and the arrow keys move between the choices, and Space picks one. A choice works at once and is kept.
+The window ignores the keyboard, so typing meant for another app cannot change a setting. A choice works at once and is kept.
 
 **On the iPad** (Display in the menu)
 
