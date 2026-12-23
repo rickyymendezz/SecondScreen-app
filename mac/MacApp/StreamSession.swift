@@ -158,7 +158,7 @@ final class StreamSession: @unchecked Sendable {
                              scale: isSharp ? 1 : 0.75)
         let frameRate = settings.frameRate
         let encoder = try VideoEncoder(width: size.width, height: size.height, frameRate: frameRate,
-                                       bitsPerSecond: isSharp ? 50_000_000 : 30_000_000)
+                                       bitsPerSecond: isSharp ? 80_000_000 : 30_000_000)
         touches.display = display
         video.sync {
             self.encoder = encoder
