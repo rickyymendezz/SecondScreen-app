@@ -22,7 +22,7 @@ SecondScreen has no account, ads, analytics or tracking.
 
 ## Other companies
 
-Apple handles App Store purchases, and GitHub hosts the computer programs and these pages. Their own privacy policies apply. If you have chosen to share app analytics with developers, Apple may give the developer crash and usage reports.
+Apple handles the free trial and the purchase in the App Store. The app only checks on your iPad whether you have them. The developer doesn't get your payment details. GitHub hosts the computer programs and these pages. Their own privacy policies apply. If you have chosen to share app analytics with developers, Apple may give the developer crash and usage reports.
 
 ## Deleting your data
 

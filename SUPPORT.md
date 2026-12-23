@@ -18,6 +18,16 @@ A PC also needs Apple Devices from the Microsoft Store, and graphics hardware th
 3. Connect the iPad with the cable, unlock it, and tap Trust if it asks.
 4. Open SecondScreen on the iPad. The picture appears by itself.
 
+## Free trial and full version
+
+The app is free to download. Setting it up is free too, so you can check that your iPad and computer connect. After that you can start a free 7-day trial or buy the full version. It's a single purchase, not a subscription, and the trial never charges you by itself.
+
+You need the internet to start the trial, to buy, and to restore a purchase. After you buy, the app works without it.
+
+**You bought it already, for example on another iPad.** Sign in to the App Store with the same Apple Account, open SecondScreen and tap Restore Purchases.
+
+**You want a refund.** Apple handles refunds at [reportaproblem.apple.com](https://reportaproblem.apple.com).
+
 ## If something doesn't work
 
 **The iPad keeps showing the setup steps.** Check that SecondScreen is open on the computer. Then unplug the cable and plug it in again with the iPad unlocked. If that doesn't help, try another cable, because some only charge. On a PC, keep Apple Devices open while you plug it in.
