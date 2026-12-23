@@ -54,12 +54,14 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.everySecond() }
         }.store(in: &observers)
 
-        // The picture has to be set up again when displays change or the Mac wakes.
+        // The picture has to be set up again when displays change or the Mac or its screens wake.
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in MainActor.assumeIsolated { self?.session?.displaysChanged() } }
             .store(in: &observers)
-        NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)
+        let wakes = NSWorkspace.shared.notificationCenter
+        wakes.publisher(for: NSWorkspace.didWakeNotification)
+            .merge(with: wakes.publisher(for: NSWorkspace.screensDidWakeNotification))
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in MainActor.assumeIsolated { self?.session?.restartCapture() } }
             .store(in: &observers)

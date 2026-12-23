@@ -121,12 +121,16 @@ final class StreamSession: @unchecked Sendable {
     private struct DisplayState: Equatable {
         let id: CGDirectDisplayID
         let width: Int, height: Int
+        /// In points, which changes with the text size.
+        let scaledWidth: Int, scaledHeight: Int
         let refreshRate: Double
 
         init?(_ id: CGDirectDisplayID) {
             guard let mode = CGDisplayCopyDisplayMode(id) else { return nil }
             self.id = id
-            (width, height, refreshRate) = (mode.pixelWidth, mode.pixelHeight, mode.refreshRate)
+            (width, height) = (mode.pixelWidth, mode.pixelHeight)
+            (scaledWidth, scaledHeight) = (mode.width, mode.height)
+            refreshRate = mode.refreshRate
         }
     }
 
