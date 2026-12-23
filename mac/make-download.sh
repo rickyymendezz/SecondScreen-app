@@ -3,7 +3,7 @@
 #
 #   ./make-download.sh TEAM_ID NEW_FOLDER
 #
-# Xcode must be signed in to the account of that team, because only its Account Holder can sign with Developer ID.
+# The Mac needs a "Developer ID Application" certificate of that team, and Xcode must be signed in to its account.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,7 +19,7 @@ archive=$out/SecondScreen.xcarchive
 echo "Building…"
 xcodebuild archive -quiet -project SecondScreen.xcodeproj -scheme "SecondScreen Mac" -configuration Release \
     -destination "generic/platform=macOS" -derivedDataPath "$out/build" -archivePath "$archive" \
-    -allowProvisioningUpdates DEVELOPMENT_TEAM="$team"
+    DEVELOPMENT_TEAM="$team"
 
 echo "Signing and sending it to Apple…"
 cat > "$out/export.plist" <<PLIST
@@ -29,7 +29,8 @@ cat > "$out/export.plist" <<PLIST
 <dict>
     <key>method</key><string>developer-id</string>
     <key>destination</key><string>upload</string>
-    <key>signingStyle</key><string>automatic</string>
+    <key>signingStyle</key><string>manual</string>
+    <key>signingCertificate</key><string>Developer ID Application</string>
     <key>teamID</key><string>$team</string>
 </dict>
 </plist>
@@ -55,5 +56,5 @@ spctl --assess --type execute --verbose "$app"
 
 version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
 ln -s /Applications "$disk/Applications"
-hdiutil create -quiet -volname SecondScreen -srcfolder "$disk" -format UDZO "$out/SecondScreen-$version.dmg"
+hdiutil create -quiet -volname SecondScreen -srcfolder "$disk" -format ULMO "$out/SecondScreen-$version.dmg"
 shasum -a 256 "$out/SecondScreen-$version.dmg"

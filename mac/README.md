@@ -18,7 +18,7 @@ To check that it compiles, without signing:
 xcodebuild -project SecondScreen.xcodeproj -scheme "SecondScreen Mac" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
-To make the download, sign in to Xcode as the Account Holder of a paid Apple Developer team and run `./make-download.sh TEAM_ID NEW_FOLDER`. It signs the app, has Apple check it and puts it in a disk image.
+To make the download, you need a paid Apple Developer team, its "Developer ID Application" certificate and Xcode signed in to its account. Then run `./make-download.sh TEAM_ID NEW_FOLDER`. It signs the app, has Apple check it and puts it in a disk image.
 
 ## Allow
 
