@@ -97,7 +97,8 @@ public struct PenTracker {
         if knows.contains(.pressure) { new.pressure = min(max(Double(sample.pressure), 0), 1) }
         if knows.contains(.tilt) {
             let altitude = min(max(Double(sample.altitude), 0), .pi / 2), azimuth = Double(sample.azimuth)
-            func turn(_ part: Double) -> Double { atan2(cos(altitude) * part, sin(altitude)) / (.pi / 2) }
+            // Not quite flat, or a rounding error would count as a full turn.
+            func turn(_ part: Double) -> Double { atan2(cos(altitude) * part, max(sin(altitude), 0.001)) / (.pi / 2) }
             new.tiltX = turn(cos(azimuth))
             new.tiltY = -turn(sin(azimuth))
         }
