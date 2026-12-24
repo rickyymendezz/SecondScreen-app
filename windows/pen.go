@@ -149,7 +149,8 @@ func tilt(altitude, azimuth float64) (x, y int) {
 	if !(altitude >= 0 && altitude <= math.Pi/2+0.001) {
 		return 0, 0
 	}
-	flat, upright := math.Cos(altitude), math.Sin(altitude)
+	// Not quite flat, or a rounding error would count as a full tilt.
+	flat, upright := math.Cos(altitude), max(math.Sin(altitude), 0.001)
 	degrees := func(part float64) int { return int(math.Round(math.Atan2(flat*part, upright) * 180 / math.Pi)) }
 	return degrees(math.Cos(azimuth)), degrees(math.Sin(azimuth))
 }
