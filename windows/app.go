@@ -125,6 +125,7 @@ func (a *app) change(setting, choice int) {
 	if setting == settingReady || setting == settingTouch {
 		a.host.fingers.lift()
 		a.touch.set(now.Touch)
+		a.host.setPen(now.Touch == touchFingers)
 	}
 	if setting == settingReady || setting == settingContent || setting == settingPicture {
 		a.host.choose(now.Content, now.Picture == pictureSmoothest)

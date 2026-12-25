@@ -81,7 +81,7 @@ func main() {
 			extra.use(options)
 			return openScreen(options)
 		},
-		fingers: newFingers(touch.send), content: now.Content, smooth: now.Picture == pictureSmoothest,
+		fingers: newFingers(touch.send), pen: newPen(sendPen), content: now.Content, smooth: now.Picture == pictureSmoothest,
 	}
 	runWindow(now, *hidden, func(setting, choice int) {
 		a.change(setting, choice)
@@ -91,6 +91,7 @@ func main() {
 		}
 	})
 	a.host.fingers.lift()
+	a.host.pen.lift()
 	extra.end()
 }
 

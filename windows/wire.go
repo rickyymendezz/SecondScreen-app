@@ -29,6 +29,8 @@ const (
 	msgNeedKeyframe = 5
 	msgTouches      = 6
 	msgShow         = 8
+	msgPen          = 13
+	msgPenReady     = 14
 )
 
 type message struct {
