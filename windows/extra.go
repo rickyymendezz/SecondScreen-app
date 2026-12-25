@@ -1,6 +1,9 @@
 package main
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 )
@@ -65,4 +68,29 @@ func (e *extraScreen) remove() {
 	if (e.isOurs || e.ownsDriver) && e.state() == extraReady && e.hide() {
 		e.isOurs = false
 	}
+}
+
+// corner is where the extra display was on the desktop, for example to the left of the main one.
+type corner struct {
+	X int `json:"x"`
+	Y int `json:"y"`
+}
+
+func cornerFile() string { return filepath.Join(filepath.Dir(settingsFile()), "extra-screen.json") }
+
+func loadCorner(file string) corner {
+	var p corner
+	data, err := os.ReadFile(file)
+	if err != nil || json.Unmarshal(data, &p) != nil {
+		return corner{}
+	}
+	return p
+}
+
+func (p corner) save(file string) error {
+	data, _ := json.Marshal(p)
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(file, data, 0o644)
 }

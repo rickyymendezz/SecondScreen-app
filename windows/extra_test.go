@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -73,4 +75,22 @@ func TestExtraScreen(t *testing.T) {
 	e.use(extend)
 	e.end()
 	expect("no driver", extraMissing, 0)
+}
+
+func TestCorner(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "new", "extra-screen.json")
+	if got := loadCorner(file); got != (corner{}) {
+		t.Errorf("without a file: %v", got)
+	}
+	want := corner{-2360, 40}
+	if err := want.save(file); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadCorner(file); got != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	os.WriteFile(file, []byte(`{"x": 5, "y": "?"}`), 0o644)
+	if got := loadCorner(file); got != (corner{}) {
+		t.Errorf("a broken file: %v", got)
+	}
 }
