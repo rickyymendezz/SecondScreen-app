@@ -1,0 +1,16 @@
+name: Mac
+on:
+  pull_request:
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test
+        working-directory: mac/Core
+      - run: xcodebuild -project SecondScreen.xcodeproj -scheme "SecondScreen Mac" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mac
