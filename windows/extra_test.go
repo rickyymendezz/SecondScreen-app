@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -53,7 +55,17 @@ func TestExtraScreen(t *testing.T) {
 	e = newScreen(false)
 	e.use(screenOptions{})
 	e.end()
-	expect("someone else's display", extraReady, 0)
+	expect("a display that was never used here", extraReady, 0)
+	e = newScreen(false)
+	e.use(extend)
+	expect("it was on already", extraReady, 0)
+	e.use(screenOptions{})
+	expect("then mirror", extraNotExtended, 1)
+	e.use(extend)
+	expect("then extend", extraReady, 1)
+	e.end()
+	expect("then quit", extraNotExtended, 1)
+	state = extraReady
 	e = newScreen(true)
 	e.use(screenOptions{})
 	expect("the display that came with the installer", extraNotExtended, 1)
@@ -63,4 +75,22 @@ func TestExtraScreen(t *testing.T) {
 	e.use(extend)
 	e.end()
 	expect("no driver", extraMissing, 0)
+}
+
+func TestCorner(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "new", "extra-screen.json")
+	if got := loadCorner(file); got != (corner{}) {
+		t.Errorf("without a file: %v", got)
+	}
+	want := corner{-2360, 40}
+	if err := want.save(file); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadCorner(file); got != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	os.WriteFile(file, []byte(`{"x": 5, "y": "?"}`), 0o644)
+	if got := loadCorner(file); got != (corner{}) {
+		t.Errorf("a broken file: %v", got)
+	}
 }

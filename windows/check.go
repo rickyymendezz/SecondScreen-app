@@ -60,9 +60,6 @@ func checkScreen(extended bool) {
 	run("Smoothest", true, wantAnything, 6)
 	// Complete pictures are large, so memory that isn't given back shows quickly.
 	run("Sharpest, complete pictures", false, wantKeyframe, 8)
-	keepBuffers(true)
-	run("The same, with memory left to the encoder", false, wantKeyframe, 8)
-	keepBuffers(false)
 	for i := range 4 {
 		run(fmt.Sprint("Opened again ", i+1), true, wantAnything, 2)
 	}

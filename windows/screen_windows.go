@@ -40,14 +40,6 @@ func openScreen(want screenOptions) (screen, error) {
 	}}, nil
 }
 
-func keepBuffers(keep bool) {
-	number := C.int(0)
-	if keep {
-		number = 1
-	}
-	C.screen_keep_buffers(number)
-}
-
 func encodersTried() string { return C.GoString(C.screen_tried()) }
 
 type windowsScreen struct {

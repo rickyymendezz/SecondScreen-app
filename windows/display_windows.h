@@ -9,7 +9,10 @@ typedef enum { EXTRA_MISSING, EXTRA_NOT_EXTENDED, EXTRA_READY } ExtraState;
 
 ExtraState extra_state(void);
 // Adds the display to the desktop, in the shape of the iPad if it can. Returns 0 if Windows refuses.
-int extra_show(int device_width, int device_height);
+// It goes to x and y, or if both are 0, which is the main display's place, to the right of the others.
+int extra_show(int device_width, int device_height, int x, int y);
+// Where it is on the desktop. Returns 0 if it isn't there.
+int extra_place(int *x, int *y);
 // Takes it off the desktop. Its windows move to another display.
 int extra_hide(void);
 
