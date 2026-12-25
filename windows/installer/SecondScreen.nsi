@@ -11,7 +11,7 @@ SetCompressor /SOLID lzma
 !include FileFunc.nsh
 
 !define NAME "SecondScreen"
-!define VERSION "1.1.0"
+!define VERSION "1.1.2"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
 !define DRIVER "SOFTWARE\MikeTheTech\VirtualDisplayDriver"
 
@@ -90,6 +90,7 @@ Section "${NAME}" sectionProgram
 		Abort "${NAME} is still open."
 	${EndIf}
 	File /oname=LICENSE.txt "..\..\LICENSE"
+	File "..\NOTICES.txt"
 	CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\SecondScreen.exe"
 	WriteUninstaller "$INSTDIR\Uninstall.exe"
 	WriteRegStr HKLM "${UNINSTALL}" "DisplayName" "${NAME}"
@@ -191,6 +192,7 @@ Section "Uninstall"
 	RMDir "$INSTDIR\display"
 	Delete "$INSTDIR\SecondScreen.exe"
 	Delete "$INSTDIR\LICENSE.txt"
+	Delete "$INSTDIR\NOTICES.txt"
 	Delete "$INSTDIR\Uninstall.exe"
 	RMDir "$INSTDIR"
 	Delete "$SMPROGRAMS\${NAME}.lnk"

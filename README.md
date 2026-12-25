@@ -22,7 +22,7 @@ Closing the window keeps the iPad running. To quit, click the two rectangles in 
 ## On Windows
 
 1. Install Apple Devices from the Microsoft Store and open it once.
-2. Install SecondScreen with its installer. There is no download yet.
+2. Download the newest `SecondScreen-…-Setup.exe` from the [releases page](https://github.com/rickyymendezz/SecondScreen-app/releases) and open it. The installer isn't signed yet, so Windows may warn that it doesn't know the publisher. To install it anyway, click More info, then Run anyway.
 3. Connect the iPad with the cable, unlock it, tap Trust if it asks, and open SecondScreen on it.
 4. Choose Mirror or Extend, the frame rate, a sharper or a smoother picture, and how touch works.
 

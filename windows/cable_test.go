@@ -30,13 +30,19 @@ func TestMatchesTheDeviceApp(t *testing.T) {
 }
 
 func TestBrokenInputIsRefused(t *testing.T) {
-	for _, in := range []string{"000800000000", "530d00000000", "530800000005aa", "5308ffffffff"} {
+	for _, in := range []string{"000800000000", "530800000005aa", "5308ffffffff"} {
 		b, _ := hex.DecodeString(in)
 		if _, err := readMessage(bytes.NewReader(b)); err == nil {
 			t.Errorf("%s was accepted", in)
 		}
 	}
+	if m, err := readMessage(bytes.NewReader([]byte{marker, 200, 0, 0, 0, 1, 7})); err != nil || len(m.payload) != 1 {
+		t.Errorf("a message from a newer app: %v, %v", m, err)
+	}
 	s := &session{host: &host{log: func(string) {}, fingers: newFingers(func([]finger) bool { return true })}, send: func([]byte) {}}
+	if err := s.receive(message{200, []byte{7}}); err != nil {
+		t.Error("an unknown message ended the connection:", err)
+	}
 	for _, m := range []message{{msgTouches, nil}, {msgTouches, make([]byte, 16)}, {msgTouches, append(make([]byte, 16), 1, 0)}} {
 		if s.receive(m) == nil {
 			t.Errorf("message %v was accepted", m)

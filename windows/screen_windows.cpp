@@ -28,7 +28,6 @@ using Microsoft::WRL::ComPtr;
 namespace {
 
 std::string tried;  // for screen_tried
-bool keepBuffers = false;  // only to compare in a check
 
 constexpr UINT32 frameRate = 60;
 constexpr DWORD encoderPatience = 500;  // ms, far longer than any working encoder needs
@@ -39,6 +38,9 @@ struct Failure {
 	const char *step;
 	HRESULT code;
 };
+
+// Takes over a reference. MinGW's ComPtr::Attach adds another one, so that the object is never freed.
+template <class T> void adopt(ComPtr<T> &pointer, T *object) { *pointer.ReleaseAndGetAddressOf() = object; }
 
 void check(HRESULT code, const char *step) {
 	if (FAILED(code)) throw Failure{step, code};
@@ -186,7 +188,7 @@ public:
 		if (isHardware) {
 			ComPtr<IMFMediaEventGenerator> source;
 			check(transform.As(&source), "listen to the video encoder");
-			events.Attach(new EncoderEvents(source));
+			adopt(events, new EncoderEvents(source));
 		}
 		check(transform->ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0), "start the video encoder");
 		check(transform->ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0), "start the video encoder");
@@ -304,7 +306,7 @@ private:
 		DWORD status = 0;
 		const HRESULT code = transform->ProcessOutput(0, 1, &slot, &status);
 		if (slot.pEvents) slot.pEvents->Release();
-		if (!sample) sample.Attach(slot.pSample);
+		if (!sample) adopt(sample, slot.pSample);
 		if (FAILED(code)) return code;
 
 		ComPtr<IMFMediaBuffer> buffer;
@@ -314,11 +316,6 @@ private:
 		check(buffer->Lock(&bytes, nullptr, &size), "read a compressed picture");
 		result.assign(bytes, bytes + size);
 		buffer->Unlock();
-		// AMD's encoder doesn't let go of its samples. This frees at least what is in them.
-		if (!keepBuffers) {
-			sample->RemoveAllBuffers();
-			sample->DeleteAllItems();
-		}
 		return S_OK;
 	}
 
@@ -570,7 +567,7 @@ private:
 			if (FAILED(MFTEnumEx(MFT_CATEGORY_VIDEO_ENCODER, choice.kind | MFT_ENUM_FLAG_SORTANDFILTER, &from, &to, &found, &count))) continue;
 			for (UINT32 i = 0; i < count; i++) {
 				ComPtr<IMFActivate> candidate;
-				candidate.Attach(found[i]);
+				adopt(candidate, found[i]);
 				if (encoder) continue;
 				WCHAR name[100] = L"an encoder without a name";
 				candidate->GetString(MFT_FRIENDLY_NAME_Attribute, name, UINT32(std::size(name)), nullptr);
@@ -704,7 +701,5 @@ ScreenResult screen_next(Screen *screen, ScreenPicture *picture) {
 }
 
 void screen_close(Screen *screen) { delete screen; }
-
-void screen_keep_buffers(int keep) { keepBuffers = keep != 0; }
 
 const char *screen_tried(void) { return tried.c_str(); }
