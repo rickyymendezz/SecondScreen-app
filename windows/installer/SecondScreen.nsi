@@ -11,7 +11,7 @@ SetCompressor /SOLID lzma
 !include FileFunc.nsh
 
 !define NAME "SecondScreen"
-!define VERSION "1.1.0"
+!define VERSION "1.1.5"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NAME}"
 !define DRIVER "SOFTWARE\MikeTheTech\VirtualDisplayDriver"
 
@@ -32,10 +32,10 @@ VIAddVersionKey LegalCopyright ""
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${NAME}"
-!define MUI_WELCOMEPAGE_TEXT "${NAME} makes your iPad a touch screen for this PC, over the USB cable.$\r$\n$\r$\nTo find the iPad, it needs the free Apple Devices app from the Microsoft Store."
+!define MUI_WELCOMEPAGE_TEXT "${NAME} makes your iPad a touch screen for this PC, over a USB-C cable.$\r$\n$\r$\nTo find the iPad, it needs the free Apple Devices app from the Microsoft Store."
 !define MUI_COMPONENTSPAGE_SMALLDESC
 !define MUI_FINISHPAGE_TITLE "${NAME} is installed"
-!define MUI_FINISHPAGE_TEXT "Connect the iPad with a USB cable and open ${NAME} on it."
+!define MUI_FINISHPAGE_TEXT "Connect the iPad with a USB-C cable and open ${NAME} on it."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Open ${NAME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION openProgram
@@ -90,6 +90,7 @@ Section "${NAME}" sectionProgram
 		Abort "${NAME} is still open."
 	${EndIf}
 	File /oname=LICENSE.txt "..\..\LICENSE"
+	File "..\NOTICES.txt"
 	CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\SecondScreen.exe"
 	WriteUninstaller "$INSTDIR\Uninstall.exe"
 	WriteRegStr HKLM "${UNINSTALL}" "DisplayName" "${NAME}"
@@ -191,6 +192,7 @@ Section "Uninstall"
 	RMDir "$INSTDIR\display"
 	Delete "$INSTDIR\SecondScreen.exe"
 	Delete "$INSTDIR\LICENSE.txt"
+	Delete "$INSTDIR\NOTICES.txt"
 	Delete "$INSTDIR\Uninstall.exe"
 	RMDir "$INSTDIR"
 	Delete "$SMPROGRAMS\${NAME}.lnk"

@@ -10,7 +10,7 @@ import (
 
 // The messages that the SecondScreen app on the iPad sends and understands.
 // Each one is a marker byte, a type byte, a 32-bit big-endian length and the
-// payload. A message of a type that this program doesn't know is skipped.
+// payload. A type that this program doesn't know is skipped.
 
 const (
 	protocolVersion = 6

@@ -83,7 +83,7 @@ final class AppModel: ObservableObject {
         }
         switch hostState {
         case .off: return "Disconnected"
-        case .serviceUnavailable: return "The Mac's USB device service is not responding"
+        case .serviceUnavailable: return "The Mac's device service is not responding"
         case .noDevice: return "Waiting for device"
         case .waitingForApp: return "Open SecondScreen on your device"
         case .connected:

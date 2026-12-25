@@ -55,8 +55,6 @@ ScreenResult screen_next(Screen *screen, ScreenPicture *picture);
 void screen_close(Screen *screen);
 // Which video encoders the last screen_open tried, one per line, and what happened.
 const char *screen_tried(void);
-// For a check: leaves the encoder's memory to the encoder, to see whether it frees it.
-void screen_keep_buffers(int keep);
 
 typedef enum { FINGER_DOWN, FINGER_HELD, FINGER_UP } FingerState;
 

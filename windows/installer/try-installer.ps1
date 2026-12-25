@@ -29,6 +29,10 @@ Check 'one extra display, which works' (@($device).Count -eq 1 -and $device.Stat
 Check 'the installer knows that the driver is its own' (Test-Path "$folder\driver-installed")
 Check 'the entry in Windows settings' (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SecondScreen')
 
+# As if the person had put the extra screen to the left of the main one before.
+$place = "$env:APPDATA\SecondScreen\extra-screen.json"
+$null = New-Item -Force -ItemType Directory (Split-Path $place)
+Set-Content -Encoding Ascii $place '{"x":-2360,"y":0}'
 $check = Start-Process "$folder\SecondScreen.exe" '-check', '-show', 'extend' -PassThru -RedirectStandardOutput check.txt -RedirectStandardError errors.txt
 Start-Sleep 5
 $screens = powershell -NoProfile -Command {
@@ -44,6 +48,8 @@ $text = Get-Content check.txt, errors.txt -Raw
 Write-Host $text
 Check 'the extra screen is off until it is used' ("$text" -match 'extra screen is off, then is on')
 Check 'it has the size of the iPad' ("$screens" -match 'Width=2360,Height=1640')
+Check 'it is where it was before' ("$screens" -match 'X=-2360,Y=0,Width=2360')
+Check 'its place is remembered' ((Get-Content $place -Raw) -match '"x":-2360')
 Check 'it goes away afterwards' ("$text" -match 'At the end the extra screen is off')
 
 Start-Process "$folder\SecondScreen.exe"
