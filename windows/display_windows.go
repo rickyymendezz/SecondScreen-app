@@ -16,10 +16,24 @@ import (
 )
 
 func extraDisplay() int { return int(C.extra_state()) }
+
 func showExtraDisplay(deviceWidth, deviceHeight int) bool {
-	return C.extra_show(C.int(deviceWidth), C.int(deviceHeight)) != 0
+	at := loadCorner(cornerFile())
+	return C.extra_show(C.int(deviceWidth), C.int(deviceHeight), C.int(at.X), C.int(at.Y)) != 0
 }
-func hideExtraDisplay() bool { return C.extra_hide() != 0 }
+
+// hideExtraDisplay remembers where the display was, because Windows forgets it.
+func hideExtraDisplay() bool {
+	var x, y C.int
+	wasOn := C.extra_place(&x, &y) != 0
+	if C.extra_hide() == 0 {
+		return false
+	}
+	if wasOn {
+		corner{int(x), int(y)}.save(cornerFile())
+	}
+	return true
+}
 
 // The installer leaves this file next to the program when the driver came with it.
 const ownDriverFile = "driver-installed"
@@ -49,7 +63,7 @@ func installDriver(setupFile string) int {
 		time.Sleep(500 * time.Millisecond)
 		if extraDisplay() == extraReady {
 			time.Sleep(time.Second)
-			hideExtraDisplay()
+			C.extra_hide()
 			break
 		}
 	}

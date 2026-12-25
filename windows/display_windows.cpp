@@ -98,16 +98,25 @@ ExtraState extra_state(void) {
 	return about.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP ? EXTRA_READY : EXTRA_NOT_EXTENDED;
 }
 
-int extra_show(int deviceWidth, int deviceHeight) {
+int extra_place(int *x, int *y) {
+	DISPLAY_DEVICEW about = {};
+	DEVMODEW now = emptyMode();
+	if (!findExtra(about) || !(about.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) ||
+	    !EnumDisplaySettingsExW(about.DeviceName, ENUM_CURRENT_SETTINGS, &now, 0)) return 0;
+	*x = now.dmPosition.x;
+	*y = now.dmPosition.y;
+	return 1;
+}
+
+int extra_show(int deviceWidth, int deviceHeight, int x, int y) {
 	DISPLAY_DEVICEW about = {};
 	if (!findExtra(about)) return 0;
 	if (about.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) return 1;  // keep what the person chose in Windows
-	DEVMODEW mode = emptyMode(), last = emptyMode();
+	DEVMODEW mode = emptyMode();
 	if (findMode(about.DeviceName, std::max(deviceWidth, deviceHeight), std::min(deviceWidth, deviceHeight), mode)) {
 		mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL | DM_DISPLAYFREQUENCY | DM_POSITION;
-		if (EnumDisplaySettingsExW(about.DeviceName, ENUM_REGISTRY_SETTINGS, &last, 0) &&
-		    (last.dmPosition.x != 0 || last.dmPosition.y != 0)) {
-			mode.dmPosition = last.dmPosition;
+		if (x != 0 || y != 0) {
+			mode.dmPosition = {x, y};
 		} else {
 			mode.dmPosition = {GetSystemMetrics(SM_XVIRTUALSCREEN) + GetSystemMetrics(SM_CXVIRTUALSCREEN), 0};
 		}
