@@ -1,8 +1,8 @@
 # SecondScreen for Mac
 
-Uses an iPad or iPhone as a second screen for a Mac over a USB cable, with touch. No account, no subscription. It makes no network connections.
+Uses an iPad as a second screen for a Mac over a USB-C cable, with touch. No account, no subscription. It makes no network connections.
 
-This is the source of the Mac app, version 1.0.6. It needs the SecondScreen app on the iPad or iPhone, which is not part of this repository.
+This is the source of the Mac app, version 1.1.0. It needs the SecondScreen app on the iPad, which is not part of this repository.
 
 ## Build
 
@@ -17,6 +17,8 @@ To check that it compiles, without signing:
 ```bash
 xcodebuild -project SecondScreen.xcodeproj -scheme "SecondScreen Mac" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
+
+To make the download, you need a paid Apple Developer team, its "Developer ID Application" certificate and Xcode signed in to its account. Then run `./make-download.sh TEAM_ID NEW_FOLDER`. It signs the app, has Apple check it and puts it in a disk image.
 
 ## Allow
 

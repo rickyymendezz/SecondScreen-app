@@ -1,6 +1,6 @@
 # SecondScreen for Windows
 
-Makes an iPad on a USB cable a touch screen for this PC: a copy of the main screen, or an extra one.
+Makes an iPad on a USB-C cable a touch screen for this PC: a copy of the main screen, or an extra one.
 
 ## Build and test
 

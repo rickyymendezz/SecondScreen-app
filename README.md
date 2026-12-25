@@ -1,6 +1,6 @@
 # SecondScreen
 
-Use an iPad as a touch screen for a computer, over a USB cable. No account, and nothing on screen leaves the cable.
+Use an iPad as a touch screen for a computer, over a USB-C cable. No account, and nothing on screen leaves the cable.
 
 This repository holds the desktop programs. They need the SecondScreen app on the iPad, which is separate and not on the App Store yet.
 
@@ -11,7 +11,13 @@ This repository holds the desktop programs. They need the SecondScreen app on th
 
 ## On a Mac
 
-There is no download yet. Once the app is installed, allow Screen Recording and Accessibility, connect the iPad with the cable, and open SecondScreen on it.
+1. Download the newest `SecondScreen-….dmg` from the [releases page](https://github.com/rickyymendezz/SecondScreen-app/releases) and open it.
+2. Drag SecondScreen onto Applications, then open it from there.
+3. Allow Screen Recording for the picture and Accessibility for touch. If macOS asks to quit and reopen the app, let it.
+4. Connect the iPad with the cable, unlock it, tap Trust if it asks, and open SecondScreen on it.
+5. Choose Mirror or Extend, the frame rate, a sharper or a smoother picture, and how touch works.
+
+Closing the window keeps the iPad running. To quit, click the two rectangles in the menu bar and choose Quit.
 
 ## On Windows
 

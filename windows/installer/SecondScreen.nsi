@@ -32,10 +32,10 @@ VIAddVersionKey LegalCopyright ""
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${NAME}"
-!define MUI_WELCOMEPAGE_TEXT "${NAME} makes your iPad a touch screen for this PC, over the USB cable.$\r$\n$\r$\nTo find the iPad, it needs the free Apple Devices app from the Microsoft Store."
+!define MUI_WELCOMEPAGE_TEXT "${NAME} makes your iPad a touch screen for this PC, over a USB-C cable.$\r$\n$\r$\nTo find the iPad, it needs the free Apple Devices app from the Microsoft Store."
 !define MUI_COMPONENTSPAGE_SMALLDESC
 !define MUI_FINISHPAGE_TITLE "${NAME} is installed"
-!define MUI_FINISHPAGE_TEXT "Connect the iPad with a USB cable and open ${NAME} on it."
+!define MUI_FINISHPAGE_TEXT "Connect the iPad with a USB-C cable and open ${NAME} on it."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Open ${NAME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION openProgram
