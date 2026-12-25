@@ -20,7 +20,7 @@ You need Go 1.24 or later and, for the Windows program, the MinGW-w64 C++ compil
 4. `fingers.go` with `input_windows.cpp` passes touches on to Windows.
 5. `window_windows.cpp` is the window and the icon next to the clock, and `app.go` connects it with the rest.
 
-The extra screen is found by its adapter's name, because Windows renumbers displays. `extra.go` puts it on the desktop only while the iPad shows it, so that no window gets lost there.
+The extra screen is found by its adapter's name, because Windows renumbers displays. `extra.go` puts it on the desktop only while the iPad shows it, so that no window gets lost there. Mirror, a pulled cable and Quit turn it off, and Windows moves its windows to another display.
 
 ## The installer
 

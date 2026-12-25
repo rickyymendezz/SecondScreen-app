@@ -2,8 +2,8 @@
 1 ICON "icon.ico"
 1 RT_MANIFEST "SecondScreen.manifest"
 1 VERSIONINFO
-FILEVERSION 1,1,3,0
-PRODUCTVERSION 1,1,3,0
+FILEVERSION 1,1,4,0
+PRODUCTVERSION 1,1,4,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -11,8 +11,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "SecondScreen"
       VALUE "ProductName", "SecondScreen"
-      VALUE "FileVersion", "1.1.3"
-      VALUE "ProductVersion", "1.1.3"
+      VALUE "FileVersion", "1.1.4"
+      VALUE "ProductVersion", "1.1.4"
     END
   END
   BLOCK "VarFileInfo"
