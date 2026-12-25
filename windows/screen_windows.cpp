@@ -335,9 +335,14 @@ void prepareProcess() {
 		CO_MTA_USAGE_COOKIE all;
 		CoIncrementMTAUsage(&all);  // for every thread that doesn't ask for something else
 		MFStartup(MF_VERSION, MFSTARTUP_LITE);
-		// Windows slows down programs whose window is hidden.
-		PROCESS_POWER_THROTTLING_STATE power = {PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_EXECUTION_SPEED, 0};
-		SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &power, sizeof power);
+		// Windows slows down programs whose window is hidden. Windows 11 also makes their short waits longer,
+		// among them those inside a video encoder. Windows 10 doesn't know the second part.
+		constexpr ULONG timerResolution = 4;  // PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION
+		PROCESS_POWER_THROTTLING_STATE power = {PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_EXECUTION_SPEED | timerResolution, 0};
+		if (!SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &power, sizeof power)) {
+			power.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
+			SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &power, sizeof power);
+		}
 		return true;
 	}();
 	(void)once;
